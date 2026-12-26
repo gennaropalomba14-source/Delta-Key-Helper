@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="Assistente personale per organizzare i passaggi della procedura Delta Key.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Delta Key Helper</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--panel2:#17243a;--line:#263650;--txt:#f2f6ff;--muted:#9aabc4;--blue:#6ca8ff;--cyan:#5de1e6;--green:#69dfad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3760 0,transparent 55%),var(--bg);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin:10px 0 24px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#3679db,#54d8df);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 30px #2865ad55}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800}.top h1{font-size:22px;margin:2px 0 0}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:linear-gradient(150deg,#142139,#101827);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 14px 40px #0003}.card h2{font-size:17px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.55}.steps{display:grid;gap:10px;margin-top:14px}.step{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);background:#0d1524;border-radius:15px}.step.done{border-color:#2d876b;background:#10251f}.num{width:30px;height:30px;flex:none;border-radius:10px;background:#203655;display:grid;place-items:center;color:#cce2ff;font-weight:800}.step.done .num{background:#1b6049;color:#b8ffe0}.step strong{font-size:14px}.step small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.step input{margin-left:auto;width:20px;height:20px;accent-color:#58d7a2}
+button{border:0;border-radius:14px;padding:13px 16px;font-weight:750;font-size:14px;color:#07101d;background:linear-gradient(100deg,var(--blue),var(--cyan));cursor:pointer;min-height:46px}button:active{transform:scale(.97)}button.secondary{color:var(--txt);background:#23344f;border:1px solid #344a6a}button.ghost{color:#c4d6ef;background:transparent;border:1px solid var(--line)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:12px}.clock{font-size:46px;letter-spacing:-2px;font-weight:850;font-variant-numeric:tabular-nums}.timer-info{color:var(--muted);font-size:12px}.progress{height:7px;border-radius:20px;background:#25344b;overflow:hidden;margin:12px 0 3px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}
+input[type=text],input[type=url]{width:100%;background:#0b1422;color:var(--txt);border:1px solid #30435f;border-radius:12px;padding:13px;font:inherit;outline:none}input:focus{border-color:var(--cyan)}label{display:block;color:#c5d5eb;font-size:12px;font-weight:700;margin:14px 0 7px}.keyrow{display:flex;gap:8px}.keyrow input{min-width:0}.notice{border-left:3px solid #e6b75f;padding:9px 12px;background:#2a2417;border-radius:0 10px 10px 0;color:#e8d8b5;font-size:12px;line-height:1.5}.footer{text-align:center;color:#71829c;font-size:11px;margin:24px 0 0}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">Δ</div><div><div class="eyebrow">PERSONAL TOOL</div><h1>Delta Key Helper</h1><div class="sub">Procedura guidata · timer · promemoria</div></div></header>
+<section class="card">
+<h2>Procedura</h2><p class="muted">Segna i passaggi mentre completi la procedura nel browser. Il sito esterno resta separato: questo assistente non genera né falsifica chiavi.</p>
+<div class="steps" id="steps">
+<div class="step"><div class="num">1</div><div><strong>Apri il collegamento ricevuto da Delta</strong><small>Usa il link originale mostrato nell'app.</small></div><input aria-label="Passaggio 1 completato" type="checkbox"></div>
+<div class="step"><div class="num">2</div><div><strong>Completa i passaggi richiesti dal sito</strong><small>Controlla attentamente le richieste prima di accettare o scaricare.</small></div><input aria-label="Passaggio 2 completato" type="checkbox"></div>
+<div class="step"><div class="num">3</div><div><strong>Attendi il tempo richiesto</strong><small>Usa il timer qui sotto come promemoria.</small></div><input aria-label="Passaggio 3 completato" type="checkbox"></div>
+<div class="step"><div class="num">4</div><div><strong>Inserisci qui la chiave ottenuta</strong><small>La chiave viene salvata solo su questo dispositivo.</small></div><input aria-label="Passaggio 4 completato" type="checkbox"></div>
+</div>
+<div class="actions"><button class="secondary" id="resetSteps">Azzera passaggi</button></div>
+</section>
+<section class="card">
+<div class="timer"><div><h2>Timer di attesa</h2><div class="timer-info">Durata preimpostata: 90 secondi</div></div><div class="clock" id="clock">01:30</div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="actions"><button id="start">Avvia</button><button class="secondary" id="pause">Pausa</button><button class="ghost" id="restart">Ripristina</button></div>
+</section>
+<section class="card">
+<h2>Collegamento della procedura</h2><p class="muted">Puoi incollare il link che ti ha fornito Delta e aprirlo nel browser. Non inserire password o cookie.</p>
+<label for="url">Link ricevuto</label><input id="url" type="url" placeholder="https://...">
+<div class="actions"><button id="openLink">Apri link</button><button class="secondary" id="saveLink">Salva link</button></div>
+</section>
+<section class="card">
+<h2>La tua chiave</h2><p class="muted">Quando il sito ufficiale ti mostra la chiave, incollala qui per copiarla rapidamente in Delta.</p>
+<label for="key">Chiave ottenuta</label><div class="keyrow"><input id="key" type="text" autocomplete="off" placeholder="Incolla la chiave"><button id="copyKey">Copia</button></div>
+<div class="actions"><button class="secondary" id="saveKey">Salva sul dispositivo</button><button class="ghost" id="clearKey">Cancella</button></div><p class="muted" id="status" role="status">Nessuna chiave salvata.</p>
+</section>
+<div class="notice">Sicurezza: evita APK, profili, estensioni o file richiesti da pagine non verificate. Non condividere mai password Roblox, cookie, codici 2FA o dati dell'account.</div>
+<p class="footer">Delta Key Helper · PWA indipendente · I dati restano nel browser di questo dispositivo</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const checks=[...document.querySelectorAll('#steps input')];
+function paintSteps(){checks.forEach(c=>c.closest('.step').classList.toggle('done',c.checked));localStorage.setItem('dkey_steps',JSON.stringify(checks.map(c=>c.checked)))}
+try{JSON.parse(localStorage.getItem('dkey_steps')||'[]').forEach((v,i)=>{if(checks[i])checks[i].checked=!!v})}catch{}paintSteps();checks.forEach(c=>c.addEventListener('change',paintSteps));
+$('#resetSteps').onclick=()=>{checks.forEach(c=>c.checked=false);paintSteps()};
+let total=90,left=90,interval=null;
+function show(){const m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');$('#clock').textContent=m+':'+s;$('#bar').style.width=((total-left)/total*100)+'%'}
+function stop(){if(interval){clearInterval(interval);interval=null}}
+$('#start').onclick=()=>{if(interval)return;if(left<=0)left=total;interval=setInterval(()=>{left=Math.max(0,left-1);show();if(left===0){stop();$('#status').textContent='Attesa terminata.'}},1000)};
+$('#pause').onclick=stop;$('#restart').onclick=()=>{stop();left=total;show()};show();
+$('#saveLink').onclick=()=>{localStorage.setItem('dkey_url',$('#url').value.trim());$('#status').textContent='Link salvato sul dispositivo.'};
+$('#url').value=localStorage.getItem('dkey_url')||'';
+$('#openLink').onclick=()=>{let u=$('#url').value.trim();try{let x=new URL(u);if(!['http:','https:'].includes(x.protocol))throw 0;window.open(x.href,'_blank','noopener,noreferrer')}catch{$('#status').textContent='Inserisci un link http o https valido.'}};
+$('#saveKey').onclick=()=>{localStorage.setItem('dkey_key',$('#key').value);$('#status').textContent='Chiave salvata localmente.'};
+$('#key').value=localStorage.getItem('dkey_key')||'';
+if($('#key').value)$('#status').textContent='Chiave caricata dalla memoria locale.';
+$('#copyKey').onclick=async()=>{const v=$('#key').value.trim();if(!v){$('#status').textContent='Prima incolla una chiave.';return}try{await navigator.clipboard.writeText(v);$('#status').textContent='Chiave copiata.'}catch{$('#key').select();$('#status').textContent='Seleziona e copia manualmente.'}};
+$('#clearKey').onclick=()=>{localStorage.removeItem('dkey_key');$('#key').value='';$('#status').textContent='Chiave cancellata.'};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
